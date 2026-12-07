@@ -1,4 +1,4 @@
-HTTP 429
-Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go
-run=47786011085
-ip=20.118.214.18
+HTTP 400
+Upstream request failed: Model is unavailable.
+run=47786079717
+ip=68.220.58.146
