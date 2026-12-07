@@ -47,7 +47,7 @@ jobs:
         run: |
           set +e
           mkdir -p results
-          opencode run --standalone -m "$MODEL" "$PROMPT" > results/latest.txt 2>&1
+          opencode run -m "$MODEL" "$PROMPT" > results/latest.txt 2>&1
           echo "exit=$?"
           echo "--- answer ---"
           cat results/latest.txt
