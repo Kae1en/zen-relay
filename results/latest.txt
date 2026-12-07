@@ -33,6 +33,6 @@ Options:
       --thinking     show thinking blocks                                                  [boolean]
   -i, --interactive  run in direct interactive split-footer mode          [boolean] [default: false]
       --auto         auto-approve permissions that are not explicitly denied (dangerous!)
-                                                                          [boolean] [default: false]ip=3.42.157.95
-model=big-pickle
-run=47835964958
+                                                                          [boolean] [default: false]ip=20.161.61.218
+model=opencode/big-pickle
+run=47836142921
