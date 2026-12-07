@@ -1,2 +1,3 @@
 # zen-relay
-fresh-egress relay for Zen free tier
+
+Fresh-egress relay for the Zen free tier.
