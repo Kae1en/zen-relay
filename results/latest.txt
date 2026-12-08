@@ -1,7 +1,7 @@
 [0m
 > build · big-pickle
 [0m
-CLOUD_ZEN_OK
-ip=4.154.55.42
+CLEAN_ZEN
+ip=20.40.212.241
 model=opencode/big-pickle
-run=47991003583
+run=47991107997
