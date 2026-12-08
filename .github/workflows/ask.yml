@@ -51,16 +51,29 @@ jobs:
         run: |
           set +e
           mkdir -p results
+          IP=$(curl -s -m 10 https://api.ipify.org)
           opencode run -m "$MODEL" "$PROMPT" > "results/$RUN.txt" 2>&1
-          echo "exit=$?"
+          EXIT=$?
+          echo "exit=$EXIT"
           echo "--- answer ---"
           cat "results/$RUN.txt"
           {
-            echo "ip=$(curl -s -m 10 https://api.ipify.org)"
+            echo "ip=$IP"
             echo "model=$MODEL"
             echo "run=$RUN"
           } >> "results/$RUN.txt"
           cp "results/$RUN.txt" results/latest.txt
+          # Per-run JSON carries the prompt so a dispatcher can map many
+          # parallel jobs back to the prompt that started them.
+          IP="$IP" EXIT="$EXIT" node -e '
+            const fs = require("fs");
+            const p = process.env;
+            const answer = fs.readFileSync(`results/${p.RUN}.txt`, "utf8");
+            fs.writeFileSync(
+              `results/${p.RUN}.json`,
+              JSON.stringify({ run: p.RUN, prompt: p.PROMPT, model: p.MODEL, ip: p.IP, exit: Number(p.EXIT), answer })
+            );
+          '
 
       - name: publish
         run: |
