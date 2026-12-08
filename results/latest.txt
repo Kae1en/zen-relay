@@ -1,7 +1,7 @@
 [0m
 > build · big-pickle
 [0m
-PAR_ONE
-ip=134.138.63.68
+PAR_TWO
+ip=134.138.44.138
 model=opencode/big-pickle
-run=48022937631
+run=48022937619
