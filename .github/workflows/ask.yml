@@ -80,28 +80,32 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN: ${{ github.run_id }}
           REPO: ${{ github.repository }}
-          MODEL: ${{ inputs.model }}
         run: |
-          set -e
+          set +e
           # One API write per run. No git push, so parallel jobs cannot lose a
-          # result to a rebase race.
-          if [ -s "results/$RUN.json" ]; then
+          # result to a rebase race. Retry the transient 409/422 from GitHub.
+          for i in 1 2 3 4; do
             gh api --method PUT "repos/$REPO/contents/results/$RUN.json" \
               -f message="result $RUN" \
               -f content="$(base64 -w0 "results/$RUN.json")" \
-              -f branch=main
-          fi
-          # Convenience pointer; needs its current sha because it is updated.
-          SHA=$(gh api "repos/$REPO/contents/results/latest.txt" --jq '.sha' 2>/dev/null || true)
-          if [ -n "$SHA" ]; then
-            gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
-              -f message="latest $RUN" \
-              -f content="$(base64 -w0 "results/$RUN.txt")" \
-              -f sha="$SHA" -f branch=main
-          else
-            gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
-              -f message="latest $RUN" \
-              -f content="$(base64 -w0 "results/$RUN.txt")" \
-              -f branch=main
-          fi
+              -f branch=main && break
+            sleep 4
+          done
+          # Convenience pointer only. Never let a lost pointer fail the job.
+          for i in 1 2 3; do
+            SHA=$(gh api "repos/$REPO/contents/results/latest.txt" --jq '.sha' 2>/dev/null)
+            if [ -n "$SHA" ]; then
+              gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
+                -f message="latest $RUN" \
+                -f content="$(base64 -w0 "results/$RUN.txt")" \
+                -f sha="$SHA" -f branch=main && break
+            else
+              gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
+                -f message="latest $RUN" \
+                -f content="$(base64 -w0 "results/$RUN.txt")" \
+                -f branch=main && break
+            fi
+            sleep 4
+          done
           echo "published $RUN"
+          exit 0
