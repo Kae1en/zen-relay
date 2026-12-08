@@ -1,7 +1,7 @@
 [0m
 > build · big-pickle
 [0m
-EDGE_ZEN
-ip=20.64.9.146
+EDGE_SSE
+ip=74.235.103.244
 model=opencode/big-pickle
-run=47992262359
+run=47993684819
