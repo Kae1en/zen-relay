@@ -2,6 +2,6 @@
 > build · big-pickle
 [0m
 CLEAN_ZEN
-ip=20.40.212.241
+ip=20.96.174.118
 model=opencode/big-pickle
-run=47991107997
+run=47991192413
