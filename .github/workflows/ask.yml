@@ -76,16 +76,32 @@ jobs:
           '
 
       - name: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          MODEL: ${{ inputs.model }}
         run: |
-          set +e
-          git config user.email zen@opencrawl.top
-          git config user.name zenbot
-          git add results
-          git commit -m "result ${{ github.run_id }}"
-          # Parallel jobs race to push. Rebase and retry instead of losing one.
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash origin main >/dev/null 2>&1
-            git push && exit 0
-            sleep 3
-          done
-          exit 0
+          set -e
+          # One API write per run. No git push, so parallel jobs cannot lose a
+          # result to a rebase race.
+          if [ -s "results/$RUN.json" ]; then
+            gh api --method PUT "repos/$REPO/contents/results/$RUN.json" \
+              -f message="result $RUN" \
+              -f content="$(base64 -w0 "results/$RUN.json")" \
+              -f branch=main
+          fi
+          # Convenience pointer; needs its current sha because it is updated.
+          SHA=$(gh api "repos/$REPO/contents/results/latest.txt" --jq '.sha' 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
+              -f message="latest $RUN" \
+              -f content="$(base64 -w0 "results/$RUN.txt")" \
+              -f sha="$SHA" -f branch=main
+          else
+            gh api --method PUT "repos/$REPO/contents/results/latest.txt" \
+              -f message="latest $RUN" \
+              -f content="$(base64 -w0 "results/$RUN.txt")" \
+              -f branch=main
+          fi
+          echo "published $RUN"
