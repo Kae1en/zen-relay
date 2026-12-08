@@ -1,0 +1,7 @@
+[0m
+> build · flint-40b-free
+[0m
+NOFLIP_OK
+ip=145.132.102.251
+model=opencode/flint-40b-free
+run=48020525446

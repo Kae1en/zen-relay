@@ -1,7 +1,7 @@
 [0m
-> build · big-pickle
+> build · flint-40b-free
 [0m
-EDGE_SSE
-ip=74.235.103.244
-model=opencode/big-pickle
-run=47993684819
+NOFLIP_OK
+ip=145.132.102.251
+model=opencode/flint-40b-free
+run=48020525446
