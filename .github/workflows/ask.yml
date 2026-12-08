@@ -8,6 +8,9 @@ name: ask
 # CLI 200 / curl 429 with identical headers and body). So the job installs the
 # real client and asks through it. Fresh address + official client = a clean
 # window, free, unattended.
+#
+# Results are written per run (results/<run_id>.txt) so many jobs can run at
+# once without fighting over one file. latest.txt stays as a convenience copy.
 on:
   workflow_dispatch:
     inputs:
@@ -44,24 +47,32 @@ jobs:
         env:
           PROMPT: ${{ inputs.prompt }}
           MODEL: ${{ inputs.model }}
+          RUN: ${{ github.run_id }}
         run: |
           set +e
           mkdir -p results
-          opencode run -m "$MODEL" "$PROMPT" > results/latest.txt 2>&1
+          opencode run -m "$MODEL" "$PROMPT" > "results/$RUN.txt" 2>&1
           echo "exit=$?"
           echo "--- answer ---"
-          cat results/latest.txt
+          cat "results/$RUN.txt"
           {
             echo "ip=$(curl -s -m 10 https://api.ipify.org)"
             echo "model=$MODEL"
-            echo "run=${{ github.run_id }}"
-          } >> results/latest.txt
+            echo "run=$RUN"
+          } >> "results/$RUN.txt"
+          cp "results/$RUN.txt" results/latest.txt
 
       - name: publish
         run: |
           set +e
           git config user.email zen@opencrawl.top
           git config user.name zenbot
-          git add results/latest.txt
-          git commit -m "result ${{ github.run_id }}" || exit 0
-          git push
+          git add results
+          git commit -m "result ${{ github.run_id }}"
+          # Parallel jobs race to push. Rebase and retry instead of losing one.
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1
+            git push && exit 0
+            sleep 3
+          done
+          exit 0
